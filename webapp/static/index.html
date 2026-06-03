@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment Reconciliation · Scale Demo</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Payment Reconciliation <em>· Scale Demo</em></h1>
+    </div>
+    <div class="tagline">Tatsächlich gezahlt&nbsp;⇄&nbsp;Soll · 10&nbsp;Mio.+ Zeilen · lokal in Sekunden</div>
+  </header>
+
+  <main>
+    <!-- 1) Steuerung -->
+    <section class="panel control">
+      <div class="control-row">
+        <label>Datenmenge (Flow A)
+          <select id="rows">
+            <option value="1000000">1 Mio.</option>
+            <option value="2000000">2 Mio.</option>
+            <option value="5000000">5 Mio.</option>
+            <option value="10000000" selected>10 Mio.</option>
+            <option value="20000000">20 Mio.</option>
+          </select>
+        </label>
+        <button id="btn-generate" class="btn">① Daten erzeugen</button>
+        <button id="btn-run" class="btn primary" disabled>② Abgleich starten</button>
+        <div id="data-status" class="data-status">Status wird geladen…</div>
+      </div>
+      <div class="progress-wrap" id="gen-progress-wrap" hidden>
+        <div class="progress"><div class="progress-bar" id="gen-bar"></div></div>
+        <div class="progress-label" id="gen-label"></div>
+      </div>
+    </section>
+
+    <!-- 2) Live-Matching -->
+    <section class="panel live">
+      <div class="live-grid">
+        <div class="counter-box">
+          <div class="counter-label">Verarbeitete Matches</div>
+          <div class="counter" id="big-counter">0</div>
+          <div class="counter-sub">
+            <span id="throughput">—</span> Zeilen/Sek. ·
+            Join: <span id="join-time">—</span>
+          </div>
+        </div>
+        <div class="feed-box">
+          <div class="feed-head">Live-Feed · echte einzelne Datensätze</div>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </div>
+      <div class="status-cards" id="status-cards"></div>
+    </section>
+
+    <!-- 3) Browser über jeden einzelnen Match -->
+    <section class="panel browse">
+      <div class="browse-head">
+        <h2>Jeden einzelnen Match durchsuchen</h2>
+        <div class="flow-tabs">
+          <button class="tab active" data-flow="dla">Flow A · DLA</button>
+          <button class="tab" data-flow="sp">Flow B · SP / HBS</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="chips" id="status-chips"></div>
+        <input id="search" type="search" placeholder="Schlüssel suchen, z. B. AB0012…" />
+        <span class="result-count" id="browse-count"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="recon-table">
+          <thead>
+            <tr>
+              <th data-sort="match_key">Schlüssel (NINO)</th>
+              <th data-sort="amount_expected" class="num">Soll (£)</th>
+              <th data-sort="amount_actual" class="num">Ist (£)</th>
+              <th data-sort="difference" class="num">Differenz (£)</th>
+              <th data-sort="status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="recon-body">
+            <tr><td colspan="5" class="empty">Noch kein Abgleich ausgeführt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <button id="prev" class="btn small" disabled>‹ Zurück</button>
+        <span id="page-info">—</span>
+        <button id="next" class="btn small" disabled>Weiter ›</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>DuckDB + Parquet · vektorisiert, multi-threaded, out-of-core · komplett lokal</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

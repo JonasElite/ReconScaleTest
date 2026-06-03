@@ -100,7 +100,36 @@ Altskripte – auch die Fälle ab, die nur auf **einer** Seite existieren
 
 ---
 
-## Schnellstart
+## Live-Dashboard (Web-Frontend)
+
+Für die Vorführung gibt es ein lokales Web-Dashboard (`../webapp/`) – reines
+Python (stdlib `http.server`) + DuckDB, **keine zusätzlichen Abhängigkeiten,
+offline lauffähig**:
+
+```bash
+bash webapp/serve.sh          # startet Server
+# Browser: http://localhost:8000
+```
+
+Es zeigt drei Dinge, die der Kunde sehen will:
+
+1. **Live-Generierung** – echter Fortschrittsbalken, während Millionen
+   Datensätze in Chunks erzeugt werden (Sekunden).
+2. **Live-Matching** – ein großer Zähler läuft auf die echte Gesamtzahl hoch,
+   mit **echtem Durchsatz (Zeilen/Sek.)** und **echter Join-Laufzeit**; ein
+   „Live-Feed" lässt echte einzelne Datensätze vorbeiscrollen; fünf Status-
+   Karten (Korrekt / Über- / Unterzahlung / nicht gezahlt / ohne Instruktion)
+   zählen animiert hoch.
+3. **Jeden einzelnen Match durchsuchen** – eine paginierte Tabelle über **alle**
+   10 Mio.+ reconcilten Zeilen, mit Status-Filter, Schlüssel-Suche und
+   sortierbaren Spalten. Jede Seite kommt in Millisekunden direkt aus DuckDB
+   (auch bei Offset 9.000.000). Genau hier sieht man: *jeder* einzelne der
+   Millionen Abgleiche ist einsehbar.
+
+> Ablauf in der Demo: Datenmenge wählen → **① Daten erzeugen** → **② Abgleich
+> starten** → unten live durch die Millionen Matches blättern.
+
+## Schnellstart (CLI)
 
 ```bash
 # Alles in einem Schritt (Install + 10 Mio. erzeugen + abgleichen):

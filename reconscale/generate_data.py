@@ -93,12 +93,15 @@ def _chunks(total: int, size: int):
 # --------------------------------------------------------------------------
 # Flow A: 1:1 DLA
 # --------------------------------------------------------------------------
-def generate_flow_dla(rows: int, outdir: Path, chunk: int) -> None:
+def generate_flow_dla(rows: int, outdir: Path, chunk: int, progress=None) -> None:
     exp_path = outdir / "expected_dla.parquet"
     act_path = outdir / "actual_dla.parquet"
     schema_exp = pa.schema([("match_key", pa.string()), ("amount_expected", pa.int64())])
     schema_act = pa.schema([("match_key", pa.string()), ("amount_actual", pa.int64())])
 
+    extra = int(rows * _EXTRA_FRAC)
+    total = rows + extra
+    done = 0
     t0 = time.perf_counter()
     with _writer(exp_path, schema_exp) as w_exp, _writer(act_path, schema_act) as w_act:
         # Hauptmenge: alle instruierten Datensaetze
@@ -128,26 +131,31 @@ def generate_flow_dla(rows: int, outdir: Path, chunk: int) -> None:
                     {"match_key": keys[paid_mask], "amount_actual": actual[paid_mask]}
                 )
             )
+            done += end - start
+            if progress:
+                progress(done, total, "dla")
 
         # Extra: "gezahlt ohne Instruktion" -> nur Ist-Seite, eigener idx-Raum
-        extra = int(rows * _EXTRA_FRAC)
         for start, end in _chunks(extra, chunk):
             idx = np.arange(rows + start, rows + end)
             keys = _ninos(idx)
             amt = _expected_pence(idx)
             w_act.write_table(pa.table({"match_key": keys, "amount_actual": amt}))
+            done += end - start
+            if progress:
+                progress(done, total, "dla")
 
     dt = time.perf_counter() - t0
     print(
         f"[DLA]  {rows:,} Soll + {int(rows*(1-_PCT_MISSING/100)):,} Ist "
-        f"(+{int(rows*_EXTRA_FRAC):,} ohne Instruktion) in {dt:,.1f}s"
+        f"(+{extra:,} ohne Instruktion) in {dt:,.1f}s"
     )
 
 
 # --------------------------------------------------------------------------
 # Flow B: HBS-Komponenten -> Aggregation
 # --------------------------------------------------------------------------
-def generate_flow_sp(claims: int, outdir: Path, chunk: int) -> None:
+def generate_flow_sp(claims: int, outdir: Path, chunk: int, progress=None) -> None:
     exp_path = outdir / "expected_sp.parquet"
     comp_path = outdir / "actual_hbs_components.parquet"
     schema_exp = pa.schema([("match_key", pa.string()), ("amount_expected", pa.int64())])
@@ -157,6 +165,7 @@ def generate_flow_sp(claims: int, outdir: Path, chunk: int) -> None:
 
     t0 = time.perf_counter()
     total_comp = 0
+    done = 0
     # eigener idx-Offset, damit Schluessel sich von Flow A unterscheiden
     base = 50_000_000
     with _writer(exp_path, schema_exp) as w_exp, _writer(comp_path, schema_comp) as w_comp:
@@ -198,6 +207,9 @@ def generate_flow_sp(claims: int, outdir: Path, chunk: int) -> None:
                 pa.table({"match_key": comp_keys, "component_amount": comp_amt})
             )
             total_comp += len(comp_keys)
+            done += end - start
+            if progress:
+                progress(done, claims, "sp")
 
     dt = time.perf_counter() - t0
     print(
