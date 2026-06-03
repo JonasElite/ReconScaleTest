@@ -1,0 +1,16 @@
+# Generierte / abgeleitete Artefakte (nicht versionieren)
+data/
+data_real/
+output/
+output_real/
+_xlsx_extract/
+*.parquet
+reconciliation_output.xlsx
+hbs01_reconciliation.xlsx
+parsed_INT24.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
